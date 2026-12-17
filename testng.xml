@@ -7,4 +7,9 @@
             <class name="com.orangehrm.tests.LoginTest"/>
         </classes>
     </test>
+    <test name="Employee">
+        <classes>
+            <class name="com.orangehrm.tests.EmployeeTest"/>
+        </classes>
+    </test>
 </suite>

@@ -3,6 +3,7 @@ package com.orangehrm.utils;
 import com.orangehrm.config.ConfigReader;
 import com.orangehrm.driver.DriverManager;
 import org.openqa.selenium.By;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedCondition;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -30,6 +31,23 @@ public final class WaitUtils {
         return until(ExpectedConditions.elementToBeClickable(locator));
     }
 
+    /** The first visible element whose text is exactly the given one. */
+    public static WebElement visibleWithText(By locator, String text) {
+        return until(driver -> driver.findElements(locator).stream()
+                .filter(element -> element.isDisplayed() && element.getText().trim().equals(text))
+                .findFirst()
+                .orElse(null), "'" + text + "' in " + locator);
+    }
+
+    /** Waits until an input has been filled in by the application. */
+    public static void hasValue(By locator) {
+        until(driver -> !driver.findElement(locator).getAttribute("value").isBlank(), "a value in " + locator);
+    }
+
+    public static void stale(WebElement element) {
+        until(ExpectedConditions.stalenessOf(element));
+    }
+
     public static void invisible(By locator) {
         until(ExpectedConditions.invisibilityOfElementLocated(locator));
     }
@@ -44,6 +62,13 @@ public final class WaitUtils {
     }
 
     private static <T> T until(ExpectedCondition<T> condition) {
-        return new WebDriverWait(DriverManager.getDriver(), ConfigReader.explicitTimeout()).until(condition);
+        return until(condition, condition.toString());
+    }
+
+    private static <T> T until(ExpectedCondition<T> condition, String description) {
+        return new WebDriverWait(DriverManager.getDriver(), ConfigReader.explicitTimeout())
+                .ignoring(StaleElementReferenceException.class)
+                .withMessage(() -> "Waiting for " + description)
+                .until(condition);
     }
 }
