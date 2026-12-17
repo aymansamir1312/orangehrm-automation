@@ -11,3 +11,6 @@ allure-report/
 # OS
 .DS_Store
 Thumbs.db
+
+# Assessment text belongs to the company; keep it local
+REQUIREMENTS.md
