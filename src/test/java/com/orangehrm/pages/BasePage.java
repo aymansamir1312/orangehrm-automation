@@ -6,13 +6,22 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.function.Predicate;
+
 /** Actions shared by all pages. */
 public abstract class BasePage {
+
+    protected static final String NOTHING_SELECTED = "-- Select --";
+    private static final String INPUT_GROUP =
+            "/ancestor::div[contains(concat(' ', @class, ' '), ' oxd-input-group ')][1]";
+    private static final By DROPDOWN_OPTION = By.cssSelector(".oxd-select-option");
 
     /** Most OrangeHRM inputs have no name or id, so they are located through their label. */
     protected static By inputWithLabel(String label) {
         return By.xpath("//label[normalize-space()='" + label + "']"
-                + "/ancestor::div[contains(concat(' ', @class, ' '), ' oxd-input-group ')][1]//input");
+                + INPUT_GROUP + "//input");
     }
 
     protected void click(By locator) {
@@ -28,6 +37,26 @@ public abstract class BasePage {
         WebElement input = WaitUtils.clickable(locator);
         int oldLength = input.getAttribute("value").length();
         input.sendKeys(Keys.END + Keys.BACK_SPACE.toString().repeat(oldLength) + text);
+    }
+
+    protected void replaceDate(By locator, LocalDate date) {
+        replaceText(locator, formatDate(locator, date) + Keys.TAB);
+    }
+
+    /** Uses the format in the field's placeholder, because any demo user can change the site's date format. */
+    protected String formatDate(By locator, LocalDate date) {
+        String placeholder = WaitUtils.visible(locator).getAttribute("placeholder");
+        return date.format(DateTimeFormatter.ofPattern(placeholder.replace("mm", "MM")));
+    }
+
+    /** Selects the first dropdown option that matches the condition and returns its text. */
+    protected String selectFirst(String label, Predicate<String> condition) {
+        click(By.xpath("//label[normalize-space()='" + label + "']" + INPUT_GROUP
+                + "//div[contains(@class, 'oxd-select-text-input')]"));
+        WebElement option = WaitUtils.visibleMatching(DROPDOWN_OPTION, condition, "an option for " + label);
+        String text = option.getText().trim();
+        option.click();
+        return text;
     }
 
     protected String textOf(By locator) {

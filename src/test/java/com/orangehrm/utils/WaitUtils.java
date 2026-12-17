@@ -10,6 +10,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 /** The only place where the framework waits. Every wait uses the configured explicit timeout. */
 public final class WaitUtils {
@@ -33,10 +34,15 @@ public final class WaitUtils {
 
     /** The first visible element whose text is exactly the given one. */
     public static WebElement visibleWithText(By locator, String text) {
+        return visibleMatching(locator, text::equals, "'" + text + "' in " + locator);
+    }
+
+    /** The first visible element whose text meets the condition. */
+    public static WebElement visibleMatching(By locator, Predicate<String> condition, String description) {
         return until(driver -> driver.findElements(locator).stream()
-                .filter(element -> element.isDisplayed() && element.getText().trim().equals(text))
+                .filter(element -> element.isDisplayed() && condition.test(element.getText().trim()))
                 .findFirst()
-                .orElse(null), "'" + text + "' in " + locator);
+                .orElse(null), description);
     }
 
     /** Waits until an input has been filled in by the application. */

@@ -25,7 +25,7 @@ public class PersonalDetailsPage extends BasePage {
         return this;
     }
 
-    @Step("Change the employee name")
+    @Step("Change the employee name to {employee}")
     public PersonalDetailsPage updateName(Employee employee) {
         new Toast().waitUntilClosed();
         replaceText(FIRST_NAME, employee.getFirstName());

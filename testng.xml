@@ -12,4 +12,9 @@
             <class name="com.orangehrm.tests.EmployeeTest"/>
         </classes>
     </test>
+    <test name="Leave">
+        <classes>
+            <class name="com.orangehrm.tests.LeaveTest"/>
+        </classes>
+    </test>
 </suite>

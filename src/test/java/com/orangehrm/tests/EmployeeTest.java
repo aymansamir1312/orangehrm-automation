@@ -3,7 +3,6 @@ package com.orangehrm.tests;
 import com.orangehrm.base.BaseTest;
 import com.orangehrm.components.SideMenu;
 import com.orangehrm.components.Toast;
-import com.orangehrm.config.ConfigReader;
 import com.orangehrm.data.Employee;
 import com.orangehrm.data.EmployeeRow;
 import com.orangehrm.data.TestDataFactory;
@@ -30,7 +29,7 @@ public class EmployeeTest extends BaseTest {
 
     @BeforeMethod(alwaysRun = true)
     public void logIn() {
-        new LoginPage().loginAs(ConfigReader.username(), ConfigReader.password()).waitUntilLoaded();
+        new LoginPage().loginAsAdmin();
     }
 
     // TestNG runs this before BaseTest closes the browser

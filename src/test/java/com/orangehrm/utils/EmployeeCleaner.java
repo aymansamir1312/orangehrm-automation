@@ -4,14 +4,19 @@ import com.orangehrm.components.SideMenu;
 import com.orangehrm.config.ConfigReader;
 import com.orangehrm.driver.DriverManager;
 import com.orangehrm.pages.EmployeeListPage;
+import com.orangehrm.pages.LoginPage;
 import io.qameta.allure.Step;
+import org.openqa.selenium.WebDriver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Deletes the employees a test created. Must run while the browser is open and logged in. */
+/**
+ * Deletes the employees a test created. OrangeHRM then also removes their login and leave requests.
+ * Must run while the browser is still open.
+ */
 public class EmployeeCleaner {
 
     private static final Logger LOG = LoggerFactory.getLogger(EmployeeCleaner.class);
@@ -27,6 +32,7 @@ public class EmployeeCleaner {
     public void deleteAll() {
         for (String id : employeeIds) {
             try {
+                logInAsAdmin();
                 delete(id);
             } catch (RuntimeException e) {
                 // Logged only: a cleanup problem must not change the test result
@@ -36,9 +42,15 @@ public class EmployeeCleaner {
         employeeIds.clear();
     }
 
+    /** New session: the test may have ended as another user, or with a dialog or half-filled form open. */
+    private void logInAsAdmin() {
+        WebDriver driver = DriverManager.getDriver();
+        driver.manage().deleteAllCookies();
+        driver.get(ConfigReader.baseUrl());
+        new LoginPage().loginAsAdmin();
+    }
+
     private void delete(String id) {
-        // Start from a fresh page: a failed test may have left a dialog or half-filled form open
-        DriverManager.getDriver().get(ConfigReader.baseUrl());
         EmployeeListPage employeeList = new SideMenu().openEmployeeList().searchById(id);
         if (employeeList.getEmployees().isEmpty()) {
             LOG.info("Cleanup: employee {} was never saved", id);

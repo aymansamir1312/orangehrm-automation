@@ -1,5 +1,6 @@
 package com.orangehrm.pages;
 
+import com.orangehrm.config.ConfigReader;
 import io.qameta.allure.Allure;
 import org.openqa.selenium.By;
 
@@ -25,6 +26,11 @@ public class LoginPage extends BasePage {
 
     public boolean isLoginButtonDisplayed() {
         return isDisplayed(LOGIN_BUTTON);
+    }
+
+    /** Logs in with the configured account and waits for the dashboard. */
+    public DashboardPage loginAsAdmin() {
+        return loginAs(ConfigReader.username(), ConfigReader.password()).waitUntilLoaded();
     }
 
     public DashboardPage loginAs(String username, String password) {

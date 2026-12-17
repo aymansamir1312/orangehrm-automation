@@ -39,4 +39,9 @@ public class Employee {
     public String getFullName() {
         return firstName + " " + middleName + " " + lastName;
     }
+
+    @Override
+    public String toString() {
+        return getFullName() + " (" + id + ")";
+    }
 }
