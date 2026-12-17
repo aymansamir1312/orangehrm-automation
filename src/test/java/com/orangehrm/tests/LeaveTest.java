@@ -9,6 +9,7 @@ import com.orangehrm.data.LeaveRequest;
 import com.orangehrm.data.LeaveRow;
 import com.orangehrm.data.TestDataFactory;
 import com.orangehrm.data.UserAccount;
+import com.orangehrm.pages.AddEntitlementPage;
 import com.orangehrm.pages.LoginPage;
 import com.orangehrm.pages.PersonalDetailsPage;
 import com.orangehrm.utils.EmployeeCleaner;
@@ -45,7 +46,12 @@ public class LeaveTest extends BaseTest {
 
         new LoginPage().loginAsAdmin();
         createEmployeeWithLogin(employee, account);
-        String leaveType = giveEntitlement(employee, firstLeaveDay);
+        String leaveType = giveEntitlement(employee, firstLeaveDay.getYear());
+        int currentYear = LocalDate.now().getYear();
+        if (currentYear != firstLeaveDay.getYear()) {
+            // OrangeHRM only offers leave types that also have a balance in the current year
+            giveEntitlement(employee, currentYear);
+        }
         new TopBar().logOut().loginAs(account.getUsername(), account.getPassword()).waitUntilLoaded();
 
         LeaveRequest request = TestDataFactory.newLeaveRequest(leaveType, firstLeaveDay);
@@ -68,10 +74,11 @@ public class LeaveTest extends BaseTest {
         toast.waitUntilClosed();
     }
 
-    private String giveEntitlement(Employee employee, LocalDate leaveDate) {
-        String leaveType = sideMenu.openLeave().openAddEntitlement()
-                .addEntitlement(employee, leaveDate, ENTITLED_DAYS);
+    private String giveEntitlement(Employee employee, int year) {
+        AddEntitlementPage entitlementPage = sideMenu.openLeave().openAddEntitlement();
+        String leaveType = entitlementPage.addEntitlement(employee, year, ENTITLED_DAYS);
         Assert.assertEquals(toast.getSuccessMessage(), "Successfully Saved", "Leave entitlement was not saved");
+        entitlementPage.waitUntilSaved();
         return leaveType;
     }
 }
