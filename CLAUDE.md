@@ -1,6 +1,6 @@
 # Project: OrangeHRM Senior QA Automation Assessment
 
-Full requirements are in REQUIREMENTS.md. Re-check them before finishing any step.
+The assessment requirements were provided separately and are not included in this repository.
 
 ## Stack (do not change)
 - Java 11 (installed locally: JDK 11.0.17, Maven 3.8.7). Do NOT use Java 17+ features or set release > 11
