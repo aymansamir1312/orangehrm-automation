@@ -27,6 +27,8 @@ An internet connection is required, because the tests run against the public dem
 ## Quick start
 
 ```bash
+git clone https://github.com/aymansamir1312/orangehrm-automation.git
+cd orangehrm-automation
 mvn clean test
 allure serve target/allure-results
 ```
@@ -46,7 +48,7 @@ allure serve target/allure-results
 
 In PowerShell, quote properties whose name contains a dot: `mvn test "-Dtimeout.explicit=60"`.
 
-`mvn test` runs `testng.xml` by default. Without `-DsuiteXmlFile`, the result is the same as passing `testng.xml`.
+`mvn test` runs `testng.xml` by default.
 
 ## Test scenarios
 
@@ -74,6 +76,11 @@ allure generate --single-file target/allure-results -o target/allure-report
 
 The report shows test names, status, duration, steps, failure messages with stack traces, and screenshots.
 Use `mvn clean test` before making a report; otherwise results from earlier runs are mixed in.
+
+**Examples online** (open directly in the browser):
+
+- [Full run](https://aymansamir1312.github.io/orangehrm-automation/sample-report/)
+- [Failure example](https://aymansamir1312.github.io/orangehrm-automation/sample-report/failure-example.html)
 
 **Examples in this repository** (download and open in a browser):
 
@@ -190,3 +197,8 @@ never conflict with later runs.
 
 - Other people use and change the demo site at the same time. This can occasionally affect a run.
 - The full suite was run in Chrome. Edge and Firefox were checked with the smoke group only.
+
+## Development notes
+
+This framework was developed with AI assistance (Claude Code), following the rules in `CLAUDE.md`.
+Every code change was reviewed and verified by running the tests before it was committed.

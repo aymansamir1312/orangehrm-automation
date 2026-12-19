@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrangeHRM Automation - Reports</title>
+<style>
+  :root { color-scheme: light dark; --accent: #f28c28; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5; background: Canvas; color: CanvasText;
+  }
+  main { max-width: 640px; margin: 64px auto; padding: 0 24px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  p.lead { margin: 0 0 32px; opacity: 0.75; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { margin: 0 0 12px; }
+  a.card {
+    display: block; padding: 16px 20px; border: 1px solid color-mix(in srgb, CanvasText 18%, transparent);
+    border-radius: 10px; text-decoration: none; color: inherit; border-left: 4px solid var(--accent);
+  }
+  a.card:hover, a.card:focus-visible { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  a.card strong { display: block; }
+  a.card span { opacity: 0.75; font-size: 0.95rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>OrangeHRM Automation - Reports</h1>
+  <p class="lead">Allure reports from the Selenium, TestNG and Java test suite for the OrangeHRM demo site.</p>
+  <ul>
+    <li><a class="card" href="sample-report/index.html">
+      <strong>Full run</strong>
+      <span>All tests passing, with steps, durations and screenshots.</span>
+    </a></li>
+    <li><a class="card" href="sample-report/failure-example.html">
+      <strong>Failure example</strong>
+      <span>One assertion broken on purpose, to show failure details and the automatic screenshot.</span>
+    </a></li>
+    <li><a class="card" href="https://github.com/aymansamir1312/orangehrm-automation">
+      <strong>GitHub repository</strong>
+      <span>Source code, README and instructions for running the tests.</span>
+    </a></li>
+  </ul>
+</main>
+</body>
+</html>
