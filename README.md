@@ -198,7 +198,9 @@ never conflict with later runs.
 - Other people use and change the demo site at the same time. This can occasionally affect a run.
 - The full suite was run in Chrome. Edge and Firefox were checked with the smoke group only.
 
-## Development notes
+## Development approach
 
-This framework was developed with AI assistance (Claude Code), following the rules in `CLAUDE.md`.
-Every code change was reviewed and verified by running the tests before it was committed.
+I defined the architecture and coding rules (in `CLAUDE.md`) and used Claude Code as an AI pair programmer to implement them.
+I reviewed each step and directed fixes for flakiness and design issues, such as the unique-name search and making cleanup
+visible in the report, and required that passwords stay out of the report.
+I verified the suite with repeated runs, including headless runs.
