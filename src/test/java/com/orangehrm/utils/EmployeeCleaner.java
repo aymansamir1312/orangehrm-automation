@@ -5,6 +5,7 @@ import com.orangehrm.config.ConfigReader;
 import com.orangehrm.driver.DriverManager;
 import com.orangehrm.pages.EmployeeListPage;
 import com.orangehrm.pages.LoginPage;
+import io.qameta.allure.Allure;
 import org.openqa.selenium.WebDriver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,15 +29,21 @@ public class EmployeeCleaner {
     }
 
     public void deleteAll() {
-        for (String id : employeeIds) {
-            try {
-                logInAsAdmin();
-                delete(id);
-            } catch (RuntimeException e) {
-                // Logged only: a cleanup problem must not change the test result
-                LOG.warn("Cleanup failed, employee {} may still exist", id, e);
-            }
+        if (employeeIds.isEmpty()) {
+            return;
         }
+        // A step only when there is something to delete, so other tests show no empty step
+        Allure.step("Clean up created employees", () -> {
+            for (String id : employeeIds) {
+                try {
+                    logInAsAdmin();
+                    delete(id);
+                } catch (RuntimeException e) {
+                    // Logged only: a cleanup problem must not change the test result
+                    LOG.warn("Cleanup failed, employee {} may still exist", id, e);
+                }
+            }
+        });
         employeeIds.clear();
     }
 

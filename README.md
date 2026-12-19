@@ -178,6 +178,7 @@ The demo site is shared, so tests remove what they create:
 
 1. The employee ID is registered for cleanup **before** the employee is saved, so a test that fails halfway is still cleaned up.
 2. After each test, `EmployeeCleaner` logs in as Admin, deletes the employee, and searches again to confirm it is gone.
+   In the report this appears in the test's tear down as the step "Clean up created employees".
 3. Deleting an employee also removes their login and leave requests, so these need no separate cleanup.
 4. A cleanup problem is logged as a warning with the employee ID. It does not change the test result.
 
