@@ -164,7 +164,7 @@ DriverManager (ThreadLocal)  <-  DriverFactory  <-  ConfigReader
 |---|---|
 | New employees | Names, IDs and logins get a unique suffix (timestamp plus random characters) |
 | Employee ID | The test checks that OrangeHRM generates an ID, then saves a unique one, because another demo user could be given the same generated ID |
-| Existing employee for search | Picked from the list at runtime. Only a name that occurs once is used, because the demo contains duplicates |
+| Existing employee for search | Picked from the list at runtime. Only a name with exactly one autocomplete suggestion is used, because the demo contains duplicate names; otherwise the next candidate is tried |
 | Leave dates | Two consecutive working days, at least a week from today. Two days, because a single day could be a public holiday, which OrangeHRM rejects |
 | Leave type | The first one available on the site |
 | Date format | Read from the page, because any demo user can change it |

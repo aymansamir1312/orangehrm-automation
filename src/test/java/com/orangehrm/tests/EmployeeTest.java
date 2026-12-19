@@ -19,9 +19,12 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Feature("Employee management")
 public class EmployeeTest extends BaseTest {
+
+    private static final int MAX_SEARCH_CANDIDATES = 10;
 
     private final SideMenu sideMenu = new SideMenu();
     private final Toast toast = new Toast();
@@ -42,9 +45,9 @@ public class EmployeeTest extends BaseTest {
             description = "Searching by name returns the matching employee with correct details")
     public void searchShouldReturnMatchingEmployee() {
         EmployeeListPage employeeList = sideMenu.openEmployeeList();
-        EmployeeRow existing = pickExistingEmployee(employeeList);
+        EmployeeRow existing = typeUniqueEmployeeName(employeeList);
 
-        List<EmployeeRow> results = employeeList.searchByName(existing.getFullName()).getEmployees();
+        List<EmployeeRow> results = employeeList.chooseSuggestionAndSearch(existing.getFullName()).getEmployees();
         ScreenshotUtils.attach("Employee search result");
 
         Assert.assertFalse(results.isEmpty(), "Search returned no results for " + existing);
@@ -102,19 +105,23 @@ public class EmployeeTest extends BaseTest {
     }
 
     /**
-     * Read at runtime because the employees on the shared demo site change constantly.
-     * The name must be unique: a name suggestion selects one employee, so with duplicates
-     * the search could correctly return the other one.
+     * Picks an employee from the list at runtime, because the shared demo data changes constantly.
+     * The name must give exactly one suggestion: a suggestion selects one employee, so with
+     * duplicates the search could correctly return the other one.
      */
-    private EmployeeRow pickExistingEmployee(EmployeeListPage employeeList) {
-        List<EmployeeRow> employees = employeeList.getEmployees();
-        return employees.stream()
+    private EmployeeRow typeUniqueEmployeeName(EmployeeListPage employeeList) {
+        List<EmployeeRow> candidates = employeeList.getEmployees().stream()
                 .filter(EmployeeRow::isSearchable)
-                .filter(candidate -> employees.stream()
-                        .filter(other -> other.getFullName().equalsIgnoreCase(candidate.getFullName()))
-                        .count() == 1)
-                .findFirst()
-                .orElseThrow(() -> new AssertionError("The employee list has no uniquely named employee"));
+                .limit(MAX_SEARCH_CANDIDATES)
+                .collect(Collectors.toList());
+        for (EmployeeRow candidate : candidates) {
+            // Also rejects "No Records Found", e.g. when another demo user just deleted the employee
+            List<String> suggestions = employeeList.typeNameAndGetSuggestions(candidate.getFullName());
+            if (suggestions.equals(List.of(candidate.getFullName()))) {
+                return candidate;
+            }
+        }
+        throw new AssertionError("None of these employees has a unique name: " + candidates);
     }
 
     private void assertOnlyResult(EmployeeListPage employeeList, Employee expected) {

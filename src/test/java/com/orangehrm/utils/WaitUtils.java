@@ -71,7 +71,8 @@ public final class WaitUtils {
         return until(condition, condition.toString());
     }
 
-    private static <T> T until(ExpectedCondition<T> condition, String description) {
+    /** For page-specific conditions; returns once the condition gives a non-null, non-false value. */
+    public static <T> T until(ExpectedCondition<T> condition, String description) {
         return new WebDriverWait(DriverManager.getDriver(), ConfigReader.explicitTimeout())
                 .ignoring(StaleElementReferenceException.class)
                 .withMessage(() -> "Waiting for " + description)
