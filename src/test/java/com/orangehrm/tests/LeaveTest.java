@@ -12,11 +12,9 @@ import com.orangehrm.data.UserAccount;
 import com.orangehrm.pages.AddEntitlementPage;
 import com.orangehrm.pages.LoginPage;
 import com.orangehrm.pages.PersonalDetailsPage;
-import com.orangehrm.utils.EmployeeCleaner;
 import com.orangehrm.utils.ScreenshotUtils;
 import io.qameta.allure.Feature;
 import org.testng.Assert;
-import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
 
 import java.time.LocalDate;
@@ -29,13 +27,6 @@ public class LeaveTest extends BaseTest {
 
     private final SideMenu sideMenu = new SideMenu();
     private final Toast toast = new Toast();
-    private final EmployeeCleaner cleaner = new EmployeeCleaner();
-
-    // TestNG runs this before BaseTest closes the browser
-    @AfterMethod(alwaysRun = true)
-    public void deleteCreatedEmployees() {
-        cleaner.deleteAll();
-    }
 
     @Test(groups = "regression",
             description = "An employee can apply for leave and find the request in My Leave")

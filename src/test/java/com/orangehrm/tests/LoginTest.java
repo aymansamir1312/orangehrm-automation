@@ -8,7 +8,6 @@ import com.orangehrm.utils.ScreenshotUtils;
 import io.qameta.allure.Feature;
 import org.testng.Assert;
 import org.testng.annotations.Test;
-import org.testng.asserts.SoftAssert;
 
 @Feature("Login")
 public class LoginTest extends BaseTest {
@@ -16,14 +15,12 @@ public class LoginTest extends BaseTest {
     @Test(groups = {"smoke", "regression"},
             description = "Login page displays the title, both fields and the login button")
     public void loginPageShouldDisplayAllElements() {
-        LoginPage loginPage = new LoginPage();
+        LoginPage loginPage = new LoginPage().waitUntilLoaded();
 
-        SoftAssert softly = new SoftAssert();
-        softly.assertEquals(loginPage.getTitle(), "Login", "Login page title is wrong");
-        softly.assertTrue(loginPage.isUsernameFieldDisplayed(), "Username field is not displayed");
-        softly.assertTrue(loginPage.isPasswordFieldDisplayed(), "Password field is not displayed");
-        softly.assertTrue(loginPage.isLoginButtonDisplayed(), "Login button is not displayed");
-        softly.assertAll();
+        Assert.assertEquals(loginPage.getTitle(), "Login", "Login page is not displayed");
+        Assert.assertTrue(loginPage.isUsernameFieldDisplayed(), "Username field is not displayed");
+        Assert.assertTrue(loginPage.isPasswordFieldDisplayed(), "Password field is not displayed");
+        Assert.assertTrue(loginPage.isLoginButtonDisplayed(), "Login button is not displayed");
     }
 
     @Test(groups = {"smoke", "regression"},

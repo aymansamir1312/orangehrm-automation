@@ -11,7 +11,6 @@ public class AddEntitlementPage extends BasePage {
     private static final String URL_PATH = "/leave/addLeaveEntitlement";
     private static final String LIST_URL_PATH = "/leave/viewLeaveEntitlements";
     private static final By EMPLOYEE_NAME = inputWithLabel("Employee Name");
-    private static final By NAME_SUGGESTION = By.cssSelector(".oxd-autocomplete-option");
     private static final By DAYS = inputWithLabel("Entitlement");
     private static final By SAVE_BUTTON = By.cssSelector("button[type='submit']");
     private static final By CONFIRM_BUTTON = By.xpath("//button[normalize-space()='Confirm']");
@@ -31,8 +30,8 @@ public class AddEntitlementPage extends BasePage {
     @Step("Give {employee} {days} days of leave for {year}")
     public String addEntitlement(Employee employee, int year, int days) {
         new Toast().waitUntilClosed();
-        replaceText(EMPLOYEE_NAME, employee.getFullName());
-        WaitUtils.visibleWithText(NAME_SUGGESTION, employee.getFullName()).click();
+        typeAndGetSuggestions(EMPLOYEE_NAME, employee.getFullName());
+        chooseSuggestion(employee.getFullName());
         String leaveType = selectFirst("Leave Type", option -> !option.equals(NOTHING_SELECTED));
         // The demo's leave periods are calendar years, e.g. 2026-01-01 - 2026-31-12
         selectFirst("Leave Period", option -> option.contains(String.valueOf(year)));

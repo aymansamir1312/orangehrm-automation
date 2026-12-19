@@ -6,7 +6,6 @@ import com.orangehrm.data.EmployeeRow;
 import com.orangehrm.utils.WaitUtils;
 import io.qameta.allure.Step;
 import org.openqa.selenium.By;
-import org.openqa.selenium.WebElement;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -20,9 +19,6 @@ public class EmployeeListPage extends BasePage {
 
     private static final By ADD_EMPLOYEE_TAB = By.xpath("//a[normalize-space()='Add Employee']");
     private static final By NAME_FILTER = inputWithLabel("Employee Name");
-    private static final By NAME_SUGGESTION = By.cssSelector(".oxd-autocomplete-option");
-    private static final String SEARCHING = "Searching";
-    private static final String NO_SUGGESTIONS = "No Records Found";
     private static final By ID_FILTER = inputWithLabel("Employee Id");
     private static final By SEARCH_BUTTON = By.cssSelector(".oxd-table-filter button[type='submit']");
     private static final By EDIT_ICON = By.cssSelector(".bi-pencil-fill");
@@ -43,29 +39,16 @@ public class EmployeeListPage extends BasePage {
         return new AddEmployeePage().waitUntilLoaded();
     }
 
-    /**
-     * Types a name into the Employee Name filter and returns all suggestions, or "No Records Found".
-     * The suggestions come from every employee, not only those on the current page.
-     */
+    /** The suggestions come from every employee, not only those on the current page. */
     @Step("Type employee name: {fullName}")
     public List<String> typeNameAndGetSuggestions(String fullName) {
-        replaceText(NAME_FILTER, fullName);
-        // Old suggestions or "Searching...." can still be shown; wait for the result of this name
-        return WaitUtils.until(driver -> {
-            List<String> suggestions = driver.findElements(NAME_SUGGESTION).stream()
-                    .filter(WebElement::isDisplayed)
-                    .map(suggestion -> suggestion.getText().trim())
-                    .collect(Collectors.toList());
-            boolean loaded = (suggestions.contains(fullName) || suggestions.contains(NO_SUGGESTIONS))
-                    && suggestions.stream().noneMatch(text -> text.startsWith(SEARCHING));
-            return loaded ? suggestions : null;
-        }, "name suggestions for " + fullName);
+        return typeAndGetSuggestions(NAME_FILTER, fullName);
     }
 
     /** Call after {@link #typeNameAndGetSuggestions}. */
     @Step("Choose suggestion {fullName} and search")
     public EmployeeListPage chooseSuggestionAndSearch(String fullName) {
-        WaitUtils.visibleWithText(NAME_SUGGESTION, fullName).click();
+        chooseSuggestion(fullName);
         return search();
     }
 
@@ -89,12 +72,12 @@ public class EmployeeListPage extends BasePage {
     }
 
     @Step("Delete employee {id}")
-    public EmployeeListPage deleteEmployee(String id) {
+    public void deleteEmployee(String id) {
         table.findRow(ID_COLUMN, id).click(DELETE_ICON);
         click(CONFIRM_DELETE);
+        // Only waits for the confirmation; EmployeeCleaner proves the deletion by searching again
         new Toast().getSuccessMessage();
         WaitUtils.loaderGone();
-        return this;
     }
 
     private EmployeeListPage search() {

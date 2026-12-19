@@ -17,7 +17,7 @@ public final class TestDataFactory {
 
     /** The same employee with a first and last name that differ from the original. */
     public static Employee editedCopyOf(Employee original) {
-        return original.withName("Edited", "Changed" + uniqueSuffix());
+        return new Employee(original.getId(), "Edited", original.getMiddleName(), "Changed" + uniqueSuffix());
     }
 
     public static UserAccount newAccountFor(Employee employee) {

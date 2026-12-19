@@ -2,7 +2,6 @@ package com.orangehrm.data;
 
 import java.time.LocalDate;
 
-/** Data for a leave request. */
 public class LeaveRequest {
 
     private final String leaveType;

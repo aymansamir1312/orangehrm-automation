@@ -8,7 +8,9 @@ import org.openqa.selenium.WebElement;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /** Actions shared by all pages. */
 public abstract class BasePage {
@@ -17,6 +19,9 @@ public abstract class BasePage {
     private static final String INPUT_GROUP =
             "/ancestor::div[contains(concat(' ', @class, ' '), ' oxd-input-group ')][1]";
     private static final By DROPDOWN_OPTION = By.cssSelector(".oxd-select-option");
+    private static final By SUGGESTION = By.cssSelector(".oxd-autocomplete-option");
+    private static final String SEARCHING = "Searching";
+    private static final String NO_SUGGESTIONS = "No Records Found";
 
     /** Most OrangeHRM inputs have no name or id, so they are located through their label. */
     protected static By inputWithLabel(String label) {
@@ -26,10 +31,6 @@ public abstract class BasePage {
 
     protected void click(By locator) {
         WaitUtils.clickable(locator).click();
-    }
-
-    protected void type(By locator, String text) {
-        WaitUtils.visible(locator).sendKeys(text);
     }
 
     /** Clears with the keyboard because WebElement.clear() does not update OrangeHRM's Vue form state. */
@@ -59,6 +60,28 @@ public abstract class BasePage {
         return text;
     }
 
+    /**
+     * Types into an autocomplete field and returns all suggestions, or "No Records Found".
+     * Old suggestions or "Searching...." can still be shown, so it waits for the result of this text.
+     */
+    protected List<String> typeAndGetSuggestions(By input, String text) {
+        replaceText(input, text);
+        return WaitUtils.until(driver -> {
+            List<String> suggestions = driver.findElements(SUGGESTION).stream()
+                    .filter(WebElement::isDisplayed)
+                    .map(suggestion -> suggestion.getText().trim())
+                    .collect(Collectors.toList());
+            boolean loaded = (suggestions.contains(text) || suggestions.contains(NO_SUGGESTIONS))
+                    && suggestions.stream().noneMatch(suggestion -> suggestion.startsWith(SEARCHING));
+            return loaded ? suggestions : null;
+        }, "suggestions for " + text);
+    }
+
+    /** Call after {@link #typeAndGetSuggestions}. */
+    protected void chooseSuggestion(String text) {
+        WaitUtils.visibleWithText(SUGGESTION, text).click();
+    }
+
     protected String textOf(By locator) {
         return WaitUtils.visible(locator).getText().trim();
     }
@@ -67,9 +90,10 @@ public abstract class BasePage {
         return WaitUtils.visible(locator).getAttribute("value").trim();
     }
 
-    /** Waits for the element; a missing element fails with a timeout that names the locator. */
+    /** Does not wait, so a missing element gives false. Call it once the page has loaded. */
     protected boolean isDisplayed(By locator) {
-        return WaitUtils.visible(locator).isDisplayed();
+        List<WebElement> elements = DriverManager.getDriver().findElements(locator);
+        return !elements.isEmpty() && elements.get(0).isDisplayed();
     }
 
     protected void refreshBrowser() {

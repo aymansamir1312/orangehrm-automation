@@ -10,11 +10,9 @@ import com.orangehrm.pages.AddEmployeePage;
 import com.orangehrm.pages.EmployeeListPage;
 import com.orangehrm.pages.LoginPage;
 import com.orangehrm.pages.PersonalDetailsPage;
-import com.orangehrm.utils.EmployeeCleaner;
 import com.orangehrm.utils.ScreenshotUtils;
 import io.qameta.allure.Feature;
 import org.testng.Assert;
-import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
@@ -28,17 +26,10 @@ public class EmployeeTest extends BaseTest {
 
     private final SideMenu sideMenu = new SideMenu();
     private final Toast toast = new Toast();
-    private final EmployeeCleaner cleaner = new EmployeeCleaner();
 
     @BeforeMethod(alwaysRun = true)
     public void logIn() {
         new LoginPage().loginAsAdmin();
-    }
-
-    // TestNG runs this before BaseTest closes the browser
-    @AfterMethod(alwaysRun = true)
-    public void deleteCreatedEmployees() {
-        cleaner.deleteAll();
     }
 
     @Test(groups = {"smoke", "regression"},

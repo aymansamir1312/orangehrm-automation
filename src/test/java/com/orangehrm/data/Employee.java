@@ -15,11 +15,6 @@ public class Employee {
         this.lastName = lastName;
     }
 
-    /** Same employee (same ID and middle name) with a different first and last name. */
-    public Employee withName(String newFirstName, String newLastName) {
-        return new Employee(id, newFirstName, middleName, newLastName);
-    }
-
     public String getId() {
         return id;
     }

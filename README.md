@@ -146,7 +146,7 @@ DriverManager (ThreadLocal)  <-  DriverFactory  <-  ConfigReader
 │   └── screenshots/               evidence of the main scenarios
 └── src/test/
     ├── java/com/orangehrm/
-    │   ├── base/                  BaseTest: opens and closes the browser
+    │   ├── base/                  BaseTest: opens the browser; afterwards deletes created employees and closes it
     │   ├── components/            SideMenu, TopBar, LeaveMenu, DataTable, Toast
     │   ├── config/                ConfigReader
     │   ├── data/                  TestDataFactory and data classes

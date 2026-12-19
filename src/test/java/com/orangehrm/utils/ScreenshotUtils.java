@@ -7,7 +7,6 @@ import org.openqa.selenium.TakesScreenshot;
 
 import java.io.ByteArrayInputStream;
 
-/** Attaches browser screenshots to the Allure report. */
 public final class ScreenshotUtils {
 
     private ScreenshotUtils() {

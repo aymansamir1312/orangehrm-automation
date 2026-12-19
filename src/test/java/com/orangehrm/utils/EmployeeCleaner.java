@@ -5,7 +5,6 @@ import com.orangehrm.config.ConfigReader;
 import com.orangehrm.driver.DriverManager;
 import com.orangehrm.pages.EmployeeListPage;
 import com.orangehrm.pages.LoginPage;
-import io.qameta.allure.Step;
 import org.openqa.selenium.WebDriver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,7 +27,6 @@ public class EmployeeCleaner {
         employeeIds.add(employeeId);
     }
 
-    @Step("Clean up created employees")
     public void deleteAll() {
         for (String id : employeeIds) {
             try {
